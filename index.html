@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Determinan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .formula {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-hitung {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-hitung:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.positive {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .result.zero {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .result.negative {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .result h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .result p {
+            margin: 8px 0;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .determinan-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .keterangan {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Kalkulator Determinan</h1>
+        <p class="formula">Rumus: D = B² - 4AC</p>
+
+        <div class="input-group">
+            <label for="inputA">Nilai A:</label>
+            <input type="number" id="inputA" placeholder="Masukkan nilai A" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="inputB">Nilai B:</label>
+            <input type="number" id="inputB" placeholder="Masukkan nilai B" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="inputC">Nilai C:</label>
+            <input type="number" id="inputC" placeholder="Masukkan nilai C" step="any">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-hitung" onclick="hitungDeterminan()">Hitung Determinan</button>
+            <button class="btn-reset" onclick="resetForm()">Reset</button>
+        </div>
+
+        <div id="result" class="result">
+            <h2>📊 Hasil Perhitungan</h2>
+            <p id="perhitungan"></p>
+            <div class="determinan-value" id="nilaiDeterminan"></div>
+            <div class="keterangan">
+                <p id="keterangan"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function hitungDeterminan() {
+            // Ambil nilai input
+            const a = parseFloat(document.getElementById('inputA').value);
+            const b = parseFloat(document.getElementById('inputB').value);
+            const c = parseFloat(document.getElementById('inputC').value);
+
+            // Validasi input
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                alert('Mohon masukkan semua nilai A, B, dan C!');
+                return;
+            }
+
+            // Hitung determinan: D = B² - 4AC
+            const determinan = (b * b) - (4 * a * c);
+
+            // Tampilkan hasil
+            const resultDiv = document.getElementById('result');
+            const perhitunganP = document.getElementById('perhitungan');
+            const nilaiDeterminanDiv = document.getElementById('nilaiDeterminan');
+            const keteranganP = document.getElementById('keterangan');
+
+            // Tampilkan proses perhitungan
+            perhitunganP.innerHTML = `D = B² - 4AC<br>D = (${b})² - 4(${a})(${c})<br>D = ${b * b} - ${4 * a * c}`;
+            nilaiDeterminanDiv.textContent = `D = ${determinan}`;
+
+            // Reset class
+            resultDiv.classList.remove('positive', 'zero', 'negative');
+
+            // Tentukan keterangan berdasarkan nilai determinan
+            if (determinan > 0) {
+                resultDiv.classList.add('positive');
+                keteranganP.innerHTML = `<strong>Determinan > 0</strong><br>Kurva berada DI ATAS garis<br>Persamaan kuadrat memiliki 2 akar real berbeda`;
+            } else if (determinan === 0) {
+                resultDiv.classList.add('zero');
+                keteranganP.innerHTML = `<strong>Determinan = 0</strong><br>Kurva berada DI garis<br>Persamaan kuadrat memiliki 2 akar real sama (kembar)`;
+            } else {
+                resultDiv.classList.add('negative');
+                keteranganP.innerHTML = `<strong>Determinan < 0</strong><br>Kurva berada DI BAWAH garis<br>Persamaan kuadrat memiliki 2 akar imajiner`;
+            }
+
+            // Tampilkan hasil
+            resultDiv.classList.add('show');
+        }
+
+        function resetForm() {
+            document.getElementById('inputA').value = '';
+            document.getElementById('inputB').value = '';
+            document.getElementById('inputC').value = '';
+            document.getElementById('result').classList.remove('show');
+        }
+
+        // Event listener untuk Enter key
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                hitungDeterminan();
+            }
+        });
+    </script>
+</body>
+</html>
